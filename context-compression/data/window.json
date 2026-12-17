@@ -1,0 +1,56 @@
+[
+ {
+  "run": "First run",
+  "label": "Round 5",
+  "side": "condense",
+  "before": 7,
+  "after": 13,
+  "points": 6,
+  "week_points": 1
+ },
+ {
+  "run": "First run",
+  "label": "Round 5",
+  "side": "SafeAgents",
+  "before": 13,
+  "after": 15,
+  "points": 2,
+  "week_points": 0
+ },
+ {
+  "run": "First run",
+  "label": "Round 6",
+  "side": "SafeAgents",
+  "before": 15,
+  "after": 16,
+  "points": 1,
+  "week_points": 1
+ },
+ {
+  "run": "First run",
+  "label": "Round 6",
+  "side": "condense",
+  "before": 16,
+  "after": 18,
+  "points": 2,
+  "week_points": 0
+ },
+ {
+  "run": "Retest",
+  "label": "All six rounds",
+  "side": "SafeAgents",
+  "before": 0,
+  "after": 15,
+  "points": 15,
+  "week_points": 2
+ },
+ {
+  "run": "Retest",
+  "label": "All six rounds",
+  "side": "condense",
+  "before": 15,
+  "after": 30,
+  "points": 15,
+  "week_points": 2
+ }
+]

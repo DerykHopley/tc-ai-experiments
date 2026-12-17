@@ -1,0 +1,18 @@
+[
+ {
+  "measure": "Cost before compression, by condense's estimate",
+  "usd": 48.8
+ },
+ {
+  "measure": "Cost after compression, by condense's estimate",
+  "usd": 18.58
+ },
+ {
+  "measure": "Saving condense reports",
+  "usd": 30.22
+ },
+ {
+  "measure": "Its 15% fee on that saving, with an API key",
+  "usd": 4.53
+ }
+]

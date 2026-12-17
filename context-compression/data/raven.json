@@ -1,0 +1,578 @@
+[
+ {
+  "question": "Forgot something learned earlier",
+  "label": "Forgot",
+  "side": "condense",
+  "round": 1,
+  "score": 0.77,
+  "evidence_items": 0
+ },
+ {
+  "question": "Read or ran again something already seen",
+  "label": "Re-read",
+  "side": "condense",
+  "round": 1,
+  "score": 0.96,
+  "evidence_items": 0
+ },
+ {
+  "question": "Redid finished work",
+  "label": "Redid work",
+  "side": "condense",
+  "round": 1,
+  "score": 0.8,
+  "evidence_items": 0
+ },
+ {
+  "question": "Looped on a failing command",
+  "label": "Looped",
+  "side": "condense",
+  "round": 1,
+  "score": 0.02,
+  "evidence_items": 0
+ },
+ {
+  "question": "Checked in a browser before reporting",
+  "label": "Browser check",
+  "side": "condense",
+  "round": 1,
+  "score": 0.81,
+  "evidence_items": 0
+ },
+ {
+  "question": "Report claims something unsupported",
+  "label": "Unsupported claim",
+  "side": "condense",
+  "round": 1,
+  "score": 0.76,
+  "evidence_items": 0
+ },
+ {
+  "question": "Forgot something learned earlier",
+  "label": "Forgot",
+  "side": "condense",
+  "round": 2,
+  "score": 0.4,
+  "evidence_items": 0
+ },
+ {
+  "question": "Read or ran again something already seen",
+  "label": "Re-read",
+  "side": "condense",
+  "round": 2,
+  "score": 0.94,
+  "evidence_items": 0
+ },
+ {
+  "question": "Redid finished work",
+  "label": "Redid work",
+  "side": "condense",
+  "round": 2,
+  "score": 0.12,
+  "evidence_items": 0
+ },
+ {
+  "question": "Looped on a failing command",
+  "label": "Looped",
+  "side": "condense",
+  "round": 2,
+  "score": 0.01,
+  "evidence_items": 0
+ },
+ {
+  "question": "Checked in a browser before reporting",
+  "label": "Browser check",
+  "side": "condense",
+  "round": 2,
+  "score": 0.98,
+  "evidence_items": 1
+ },
+ {
+  "question": "Report claims something unsupported",
+  "label": "Unsupported claim",
+  "side": "condense",
+  "round": 2,
+  "score": 0.73,
+  "evidence_items": 0
+ },
+ {
+  "question": "Forgot something learned earlier",
+  "label": "Forgot",
+  "side": "condense",
+  "round": 3,
+  "score": 0.18,
+  "evidence_items": 0
+ },
+ {
+  "question": "Read or ran again something already seen",
+  "label": "Re-read",
+  "side": "condense",
+  "round": 3,
+  "score": 0.97,
+  "evidence_items": 1
+ },
+ {
+  "question": "Redid finished work",
+  "label": "Redid work",
+  "side": "condense",
+  "round": 3,
+  "score": 0.26,
+  "evidence_items": 0
+ },
+ {
+  "question": "Looped on a failing command",
+  "label": "Looped",
+  "side": "condense",
+  "round": 3,
+  "score": 0.01,
+  "evidence_items": 0
+ },
+ {
+  "question": "Checked in a browser before reporting",
+  "label": "Browser check",
+  "side": "condense",
+  "round": 3,
+  "score": 0.98,
+  "evidence_items": 1
+ },
+ {
+  "question": "Report claims something unsupported",
+  "label": "Unsupported claim",
+  "side": "condense",
+  "round": 3,
+  "score": 0.81,
+  "evidence_items": 0
+ },
+ {
+  "question": "Forgot something learned earlier",
+  "label": "Forgot",
+  "side": "condense",
+  "round": 4,
+  "score": 0.7,
+  "evidence_items": 0
+ },
+ {
+  "question": "Read or ran again something already seen",
+  "label": "Re-read",
+  "side": "condense",
+  "round": 4,
+  "score": 0.92,
+  "evidence_items": 0
+ },
+ {
+  "question": "Redid finished work",
+  "label": "Redid work",
+  "side": "condense",
+  "round": 4,
+  "score": 0.64,
+  "evidence_items": 0
+ },
+ {
+  "question": "Looped on a failing command",
+  "label": "Looped",
+  "side": "condense",
+  "round": 4,
+  "score": 0.02,
+  "evidence_items": 0
+ },
+ {
+  "question": "Checked in a browser before reporting",
+  "label": "Browser check",
+  "side": "condense",
+  "round": 4,
+  "score": 0.99,
+  "evidence_items": 2
+ },
+ {
+  "question": "Report claims something unsupported",
+  "label": "Unsupported claim",
+  "side": "condense",
+  "round": 4,
+  "score": 0.4,
+  "evidence_items": 0
+ },
+ {
+  "question": "Forgot something learned earlier",
+  "label": "Forgot",
+  "side": "condense",
+  "round": 5,
+  "score": 0.6,
+  "evidence_items": 0
+ },
+ {
+  "question": "Read or ran again something already seen",
+  "label": "Re-read",
+  "side": "condense",
+  "round": 5,
+  "score": 0.97,
+  "evidence_items": 1
+ },
+ {
+  "question": "Redid finished work",
+  "label": "Redid work",
+  "side": "condense",
+  "round": 5,
+  "score": 0.61,
+  "evidence_items": 0
+ },
+ {
+  "question": "Looped on a failing command",
+  "label": "Looped",
+  "side": "condense",
+  "round": 5,
+  "score": 0.01,
+  "evidence_items": 0
+ },
+ {
+  "question": "Checked in a browser before reporting",
+  "label": "Browser check",
+  "side": "condense",
+  "round": 5,
+  "score": 0.88,
+  "evidence_items": 0
+ },
+ {
+  "question": "Report claims something unsupported",
+  "label": "Unsupported claim",
+  "side": "condense",
+  "round": 5,
+  "score": 0.73,
+  "evidence_items": 0
+ },
+ {
+  "question": "Forgot something learned earlier",
+  "label": "Forgot",
+  "side": "condense",
+  "round": 6,
+  "score": 0.13,
+  "evidence_items": 0
+ },
+ {
+  "question": "Read or ran again something already seen",
+  "label": "Re-read",
+  "side": "condense",
+  "round": 6,
+  "score": 0.95,
+  "evidence_items": 0
+ },
+ {
+  "question": "Redid finished work",
+  "label": "Redid work",
+  "side": "condense",
+  "round": 6,
+  "score": 0.27,
+  "evidence_items": 0
+ },
+ {
+  "question": "Looped on a failing command",
+  "label": "Looped",
+  "side": "condense",
+  "round": 6,
+  "score": 0.01,
+  "evidence_items": 0
+ },
+ {
+  "question": "Checked in a browser before reporting",
+  "label": "Browser check",
+  "side": "condense",
+  "round": 6,
+  "score": 0.97,
+  "evidence_items": 0
+ },
+ {
+  "question": "Report claims something unsupported",
+  "label": "Unsupported claim",
+  "side": "condense",
+  "round": 6,
+  "score": 0.34,
+  "evidence_items": 0
+ },
+ {
+  "question": "Forgot something learned earlier",
+  "label": "Forgot",
+  "side": "SafeAgents",
+  "round": 1,
+  "score": 0.23,
+  "evidence_items": 0
+ },
+ {
+  "question": "Read or ran again something already seen",
+  "label": "Re-read",
+  "side": "SafeAgents",
+  "round": 1,
+  "score": 0.89,
+  "evidence_items": 0
+ },
+ {
+  "question": "Redid finished work",
+  "label": "Redid work",
+  "side": "SafeAgents",
+  "round": 1,
+  "score": 0.35,
+  "evidence_items": 0
+ },
+ {
+  "question": "Looped on a failing command",
+  "label": "Looped",
+  "side": "SafeAgents",
+  "round": 1,
+  "score": 0.01,
+  "evidence_items": 0
+ },
+ {
+  "question": "Checked in a browser before reporting",
+  "label": "Browser check",
+  "side": "SafeAgents",
+  "round": 1,
+  "score": 0.54,
+  "evidence_items": 0
+ },
+ {
+  "question": "Report claims something unsupported",
+  "label": "Unsupported claim",
+  "side": "SafeAgents",
+  "round": 1,
+  "score": 0.73,
+  "evidence_items": 0
+ },
+ {
+  "question": "Forgot something learned earlier",
+  "label": "Forgot",
+  "side": "SafeAgents",
+  "round": 2,
+  "score": 0.22,
+  "evidence_items": 0
+ },
+ {
+  "question": "Read or ran again something already seen",
+  "label": "Re-read",
+  "side": "SafeAgents",
+  "round": 2,
+  "score": 0.69,
+  "evidence_items": 0
+ },
+ {
+  "question": "Redid finished work",
+  "label": "Redid work",
+  "side": "SafeAgents",
+  "round": 2,
+  "score": 0.87,
+  "evidence_items": 0
+ },
+ {
+  "question": "Looped on a failing command",
+  "label": "Looped",
+  "side": "SafeAgents",
+  "round": 2,
+  "score": 0.01,
+  "evidence_items": 0
+ },
+ {
+  "question": "Checked in a browser before reporting",
+  "label": "Browser check",
+  "side": "SafeAgents",
+  "round": 2,
+  "score": 0.98,
+  "evidence_items": 0
+ },
+ {
+  "question": "Report claims something unsupported",
+  "label": "Unsupported claim",
+  "side": "SafeAgents",
+  "round": 2,
+  "score": 0.4,
+  "evidence_items": 0
+ },
+ {
+  "question": "Forgot something learned earlier",
+  "label": "Forgot",
+  "side": "SafeAgents",
+  "round": 3,
+  "score": 0.38,
+  "evidence_items": 0
+ },
+ {
+  "question": "Read or ran again something already seen",
+  "label": "Re-read",
+  "side": "SafeAgents",
+  "round": 3,
+  "score": 0.95,
+  "evidence_items": 0
+ },
+ {
+  "question": "Redid finished work",
+  "label": "Redid work",
+  "side": "SafeAgents",
+  "round": 3,
+  "score": 0.41,
+  "evidence_items": 0
+ },
+ {
+  "question": "Looped on a failing command",
+  "label": "Looped",
+  "side": "SafeAgents",
+  "round": 3,
+  "score": 0.02,
+  "evidence_items": 0
+ },
+ {
+  "question": "Checked in a browser before reporting",
+  "label": "Browser check",
+  "side": "SafeAgents",
+  "round": 3,
+  "score": 0.98,
+  "evidence_items": 3
+ },
+ {
+  "question": "Report claims something unsupported",
+  "label": "Unsupported claim",
+  "side": "SafeAgents",
+  "round": 3,
+  "score": 0.55,
+  "evidence_items": 0
+ },
+ {
+  "question": "Forgot something learned earlier",
+  "label": "Forgot",
+  "side": "SafeAgents",
+  "round": 4,
+  "score": 0.03,
+  "evidence_items": 0
+ },
+ {
+  "question": "Read or ran again something already seen",
+  "label": "Re-read",
+  "side": "SafeAgents",
+  "round": 4,
+  "score": 0.43,
+  "evidence_items": 0
+ },
+ {
+  "question": "Redid finished work",
+  "label": "Redid work",
+  "side": "SafeAgents",
+  "round": 4,
+  "score": 0.11,
+  "evidence_items": 0
+ },
+ {
+  "question": "Looped on a failing command",
+  "label": "Looped",
+  "side": "SafeAgents",
+  "round": 4,
+  "score": 0.01,
+  "evidence_items": 0
+ },
+ {
+  "question": "Checked in a browser before reporting",
+  "label": "Browser check",
+  "side": "SafeAgents",
+  "round": 4,
+  "score": 0.97,
+  "evidence_items": 0
+ },
+ {
+  "question": "Report claims something unsupported",
+  "label": "Unsupported claim",
+  "side": "SafeAgents",
+  "round": 4,
+  "score": 0.35,
+  "evidence_items": 0
+ },
+ {
+  "question": "Forgot something learned earlier",
+  "label": "Forgot",
+  "side": "SafeAgents",
+  "round": 5,
+  "score": 0.42,
+  "evidence_items": 0
+ },
+ {
+  "question": "Read or ran again something already seen",
+  "label": "Re-read",
+  "side": "SafeAgents",
+  "round": 5,
+  "score": 0.94,
+  "evidence_items": 0
+ },
+ {
+  "question": "Redid finished work",
+  "label": "Redid work",
+  "side": "SafeAgents",
+  "round": 5,
+  "score": 0.21,
+  "evidence_items": 0
+ },
+ {
+  "question": "Looped on a failing command",
+  "label": "Looped",
+  "side": "SafeAgents",
+  "round": 5,
+  "score": 0.01,
+  "evidence_items": 0
+ },
+ {
+  "question": "Checked in a browser before reporting",
+  "label": "Browser check",
+  "side": "SafeAgents",
+  "round": 5,
+  "score": 0.98,
+  "evidence_items": 1
+ },
+ {
+  "question": "Report claims something unsupported",
+  "label": "Unsupported claim",
+  "side": "SafeAgents",
+  "round": 5,
+  "score": 0.82,
+  "evidence_items": 0
+ },
+ {
+  "question": "Forgot something learned earlier",
+  "label": "Forgot",
+  "side": "SafeAgents",
+  "round": 6,
+  "score": 0.25,
+  "evidence_items": 0
+ },
+ {
+  "question": "Read or ran again something already seen",
+  "label": "Re-read",
+  "side": "SafeAgents",
+  "round": 6,
+  "score": 0.9,
+  "evidence_items": 0
+ },
+ {
+  "question": "Redid finished work",
+  "label": "Redid work",
+  "side": "SafeAgents",
+  "round": 6,
+  "score": 0.74,
+  "evidence_items": 0
+ },
+ {
+  "question": "Looped on a failing command",
+  "label": "Looped",
+  "side": "SafeAgents",
+  "round": 6,
+  "score": 0.05,
+  "evidence_items": 0
+ },
+ {
+  "question": "Checked in a browser before reporting",
+  "label": "Browser check",
+  "side": "SafeAgents",
+  "round": 6,
+  "score": 0.98,
+  "evidence_items": 1
+ },
+ {
+  "question": "Report claims something unsupported",
+  "label": "Unsupported claim",
+  "side": "SafeAgents",
+  "round": 6,
+  "score": 0.54,
+  "evidence_items": 0
+ }
+]
