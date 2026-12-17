@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>condense vs SafeAgents: does context compression save anything?</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #f7f7f5; --color-panel: #ffffff; --ink: #191919; --color-fg-muted: #666666; --color-border-line: #e3e3df;
+  --cds-text-secondary: #666666; --cds-chart-axis: #c9c9c4; --cds-surface-popover: #ffffff; --cds-border: #d6d6d1;
+  --cds-shadow-popover: 0 4px 16px rgba(0,0,0,.12); --series-1: #257de0; --series-2: #f47230;
+  --font-anthropic-serif: Georgia, 'Times New Roman', serif;
+  --cds-font-size-title: 2rem; --cds-font-size-heading: 1.2rem; --cds-font-size-body: 1rem; --cds-font-size-caption: .85rem;
+  --cds-font-weight-medium: 600; --cds-radius: 10px;
+  --cds-gap-xs: 4px; --cds-gap-sm: 8px; --cds-gap-md: 16px; --cds-gap-xl: 28px;
+  --cds-pad-xs: 4px; --cds-pad-sm: 8px; --cds-pad-lg: 20px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #111111; --color-panel: #191919; --ink: #efefef; --color-fg-muted: #9c9c9c; --color-border-line: #2e2e2e;
+    --cds-text-secondary: #9c9c9c; --cds-chart-axis: #444444; --cds-surface-popover: #232323; --cds-border: #3a3a3a;
+    --cds-shadow-popover: 0 4px 16px rgba(0,0,0,.5); --series-1: #338ced; --series-2: #e76624;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; padding: 32px 20px 64px; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, -apple-system, 'Segoe UI', sans-serif; }
+.rep { margin: 0 auto; }
+a { color: var(--series-1); }
+code { font-size: .9em; }
+.dash-select { font: inherit; font-size: var(--cds-font-size-caption); color: var(--ink); background: var(--color-panel); border: 1px solid var(--cds-border); border-radius: 6px; padding: 4px 8px; margin-left: 6px; }
+details summary { cursor: pointer; color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); margin-top: var(--cds-gap-md); }
+.rep-back { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+/* Grid items default to min-width: auto, so a wide table would stretch the page past a phone's width. */
+.rep > *, .rep-two > *, .rep-tiles > * { min-width: 0; }
+.rep-two { grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)) !important; }
+.rep-tiles { grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr)) !important; }
+@media (max-width: 480px) { body { padding: 20px 12px 48px; } .rep-big { font-size: 1.6rem; } }
+
+  .rep { display: grid; gap: var(--cds-gap-xl); max-width: 1100px; }
+  .rep-title { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0; }
+  .rep-lede { font-size: var(--cds-font-size-heading); margin: var(--cds-gap-sm) 0 0; max-width: 62ch; }
+  .rep-sub { color: var(--color-fg-muted); margin: var(--cds-gap-xs) 0 0; max-width: 70ch; }
+  .rep-tiles { display: grid; gap: var(--cds-gap-md); grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
+  .rep-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); position: relative; }
+  .rep-card h2 { font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); margin: 0 0 var(--cds-gap-xs); }
+  .rep-card h3 { font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); margin: 0; }
+  .rep-big { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); font-variant-numeric: tabular-nums; }
+  .rep-note { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); margin: var(--cds-gap-xs) 0 0; }
+  .rep-bad { color: var(--color-bad); }
+  .rep-chart { min-height: 260px; position: relative; }
+  .rep-chart svg { display: block; width: 100%; }
+  .rep-chart text { fill: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); }
+  .rep-legend { display: flex; gap: var(--cds-gap-md); flex-wrap: wrap; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: var(--cds-gap-xs) 0; }
+  .rep-key { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: middle; }
+  .rep-key-a { background: var(--rep-a); }
+  .rep-key-b { background: var(--rep-b); }
+  .rep-head { display: flex; justify-content: space-between; align-items: center; gap: var(--cds-gap-md); flex-wrap: wrap; }
+  .rep-tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: var(--cds-radius); padding: var(--cds-pad-xs) var(--cds-pad-sm); font-size: var(--cds-font-size-caption); white-space: nowrap; z-index: 2; }
+  .rep-two { display: grid; gap: var(--cds-gap-md); grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
+  .rep-tablewrap { overflow-x: auto; }
+  .rep-table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; font-size: var(--cds-font-size-caption); }
+  .rep-table th, .rep-table td { text-align: right; padding: 6px 8px; border-bottom: 1px solid var(--color-border-line); white-space: nowrap; }
+  .rep-table th:nth-child(-n+3), .rep-table td:nth-child(-n+3) { text-align: left; }
+  .rep-list { margin: var(--cds-gap-xs) 0 0; padding-left: 1.2em; }
+  .rep-list li { margin: 4px 0; }
+  .rep-good { color: var(--color-good, inherit); }
+  .rep-table.rep-t1 th:nth-child(n+2), .rep-table.rep-t1 td:nth-child(n+2) { text-align: right; }
+</style>
+</head>
+<body>
+<p class="rep-back"><a href="../../">tc-ai-experiments</a> / context-compression</p>
+
+
+<div class='rep' id='report'>
+  <header>
+    <h1 class='rep-title'>condense vs SafeAgents: does compression save anything?</h1>
+    <p class='rep-lede'>In a clean retest of the same six requests, the two came out even: <b data-draw='h-cost-condense'>—</b> through condense against <b data-draw='h-cost-safe'>—</b> direct, and the same share of the 5-hour window. condense took longer.</p>
+    <p class='rep-sub'>Two Claude Code threads got the same six requests, word for word, on Opus 5.5 at high effort, building a 3D cube theme for derykhopley.dev. One went through condense, the other through SafeAgents, which doesn't compress. The retest ran on a fresh 5-hour window, both sides on the same account, one after the other, with the rounds queued so nothing sat idle. An earlier run under mixed conditions is kept for comparison. Cost is priced from each call's token counts in the session transcripts.</p>
+  </header>
+
+  <section class='rep-tiles' id='tiles'>
+    <div class='rep-card' id='tile-cost-condense'>
+      <h2>Cost, condense</h2>
+      <div class='rep-big' data-draw='cost-condense'>—</div>
+      <p class='rep-note'>Retest, all six rounds, at API prices, before condense's fee</p>
+    </div>
+    <div class='rep-card' id='tile-cost-safe'>
+      <h2>Cost, SafeAgents</h2>
+      <div class='rep-big' data-draw='cost-safe'>—</div>
+      <p class='rep-note'>Retest, all six rounds, at API prices</p>
+    </div>
+    <div class='rep-card' id='tile-window'>
+      <h2>5-hour window used</h2>
+      <div class='rep-big'><span data-draw='win-condense'>—</span> vs <span data-draw='win-safe'>—</span> pts</div>
+      <p class='rep-note'>condense vs SafeAgents, retest, read with <code>/usage</code> before and after each side</p>
+    </div>
+    <div class='rep-card' id='tile-time'>
+      <h2>Time to finish</h2>
+      <div class='rep-big'><span data-draw='min-condense'>—</span> vs <span data-draw='min-safe'>—</span> min</div>
+      <p class='rep-note'>condense vs SafeAgents, retest, all six rounds</p>
+    </div>
+  </section>
+
+  <section class='rep-card' id='runs'>
+    <h3>Two runs of the same requests</h3>
+    <p class='rep-note'>The first run made condense look much dearer. The retest did not repeat that. SafeAgents alone cost half as much again in the retest as in the first run, so the swing between two identical runs is as large as the gap the first run showed.</p>
+    <div class='rep-legend'><span><i class='rep-key rep-key-a'></i>condense</span><span><i class='rep-key rep-key-b'></i>SafeAgents</span></div>
+    <div class='rep-chart' data-draw='runs'></div>
+    <p class='rep-note'>Total cost at API prices over all six rounds. The first run had three flaws the retest removed: the condense side changed account mid-run and rebuilt its cache, the SafeAgents side sat idle for over an hour, and the two agents used different browser tools.</p>
+  </section>
+
+  <section class='rep-card' id='per-round'>
+    <div class='rep-head'>
+      <h3>Each round, side by side</h3>
+      <span>
+        <select class='dash-select' id='run' aria-label='Run'>
+          <option value='Retest'>Retest</option>
+          <option value='First run'>First run</option>
+        </select>
+        <select class='dash-select' id='metric' aria-label='Measure'>
+          <option value='cost_usd'>Cost at API prices ($)</option>
+          <option value='cost_read'>Cost of cache reads ($)</option>
+          <option value='cost_write'>Cost of cache writes ($)</option>
+          <option value='cost_output'>Cost of output ($)</option>
+          <option value='calls'>Model calls</option>
+          <option value='lookups'>Look-up commands</option>
+          <option value='ctx_avg_k'>Context per call, average (k tokens)</option>
+          <option value='output_k'>Output tokens (k)</option>
+          <option value='minutes'>Minutes to finish</option>
+        </select>
+      </span>
+    </div>
+    <div class='rep-legend'><span><i class='rep-key rep-key-a'></i>condense</span><span><i class='rep-key rep-key-b'></i>SafeAgents</span></div>
+    <div class='rep-chart' data-draw='bars'></div>
+    <p class='rep-note'>Rounds: 1 build the cube theme · 2 content on the faces, drag, WASD · 3 pickaxe · 4 a secret in the core · 5 globe, more objects · 6 bottom-face mini game. The run chosen here also sets the context chart and the detail table below.</p>
+  </section>
+
+  <section class='rep-card' id='context'>
+    <h3>Context carried into every call</h3>
+    <p class='rep-note'>condense shrinks each request, so its session never reached the size where Claude Code compacts. The SafeAgents session grew larger, and Claude Code compacted it on its own each time it neared 370,000 tokens: <span data-draw='cmp-count'>—</span> in the run shown. Each sharp drop in the SafeAgents line is one of those.</p>
+    <div class='rep-legend'><span><i class='rep-key rep-key-a'></i>condense</span><span><i class='rep-key rep-key-b'></i>SafeAgents</span></div>
+    <div class='rep-chart' data-draw='ctx'></div>
+  </section>
+
+  <div class='rep-two'>
+    <section class='rep-card' id='split'>
+      <h3>Where the money went, retest</h3>
+      <p class='rep-note'>condense read less from cache, then gave the saving back in output. Its cache writes cost about the same: more of them, at the cheaper 5-minute rate.</p>
+      <div class='rep-legend'><span><i class='rep-key rep-key-a'></i>condense</span><span><i class='rep-key rep-key-b'></i>SafeAgents</span></div>
+      <div class='rep-chart' data-draw='split'></div>
+    </section>
+    <section class='rep-card' id='window-chart'>
+      <h3>5-hour window points</h3>
+      <p class='rep-note'>Read with <code>/usage</code> on the Personal account before and after each side. Whole percents only, so each bar is ±1. The first run was measured for rounds 5 and 6 only.</p>
+      <div class='rep-legend'><span><i class='rep-key rep-key-a'></i>condense</span><span><i class='rep-key rep-key-b'></i>SafeAgents</span></div>
+      <div class='rep-chart' data-draw='win'></div>
+    </section>
+  </div>
+
+  <section class='rep-card' id='claim'>
+    <h3>What condense reports against what the transcripts show</h3>
+    <p class='rep-note'>condense's dashboard compares each request with the same request sent uncompressed. It cannot see the extra calls and output that follow, so it reports a saving the side-by-side test did not find. With an API key, its fee is 15% of that reported saving.</p>
+    <div class='rep-tablewrap'>
+      <table class='rep-table rep-t1'>
+        <thead><tr><th>Retest, condense side</th><th>Amount</th></tr></thead>
+        <tbody data-draw='claim-rows'></tbody>
+      </table>
+    </div>
+  </section>
+
+  <div class='rep-two'>
+    <section class='rep-card' id='raven-chart'>
+      <h3>A second opinion: Raven-1 on the retest sessions</h3>
+      <p class='rep-note'>LangChain's Raven-1 read each round and scored six yes-or-no questions from 0 to 1. Bars are the average over six rounds. The questions: did the agent forget something it had learned earlier; read or run again something it had already seen; redo finished work; loop on a failing command; check its work in a browser before reporting; and does its report claim something the session doesn't support. A hand check on other sessions found its low scores reliable and its high scores mostly wrong, so read this as a pointer only.</p>
+      <div class='rep-legend'><span><i class='rep-key rep-key-a'></i>condense</span><span><i class='rep-key rep-key-b'></i>SafeAgents</span></div>
+      <div class='rep-chart' data-draw='raven'></div>
+    </section>
+    <section class='rep-card' id='replay-chart'>
+      <h3>Offline replay: headroom on Warden spec 845</h3>
+      <p class='rep-note'>A free replay of 2,286 recorded turns through headroom, another compressor. It cut tokens, but rewriting history broke the cache, so cost rose in every size band.</p>
+      <div class='rep-legend'><span><i class='rep-key rep-key-a'></i>Tokens saved (%)</span><span><i class='rep-key rep-key-b'></i>Cost change (%)</span></div>
+      <div class='rep-chart' data-draw='replay'></div>
+    </section>
+  </div>
+
+  <section class='rep-card' id='detail'>
+    <h3>Every round in detail</h3>
+    <div class='rep-tablewrap'>
+      <table class='rep-table'>
+        <thead><tr><th>Round</th><th>Request</th><th>Route</th><th>Calls</th><th>Look-ups</th><th>Ctx avg (k)</th><th>Ctx max (k)</th><th>Output (k)</th><th>5-min writes (k)</th><th>1-hour writes (k)</th><th>Min</th><th>Cost ($)</th></tr></thead>
+        <tbody data-draw='detail-rows'></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class='rep-card' id='findings'>
+    <h3>What we learned</h3>
+    <ul class='rep-list'>
+      <li><b>No saving on the subscription.</b> In the retest both sides used the same number of 5-hour window points and the same share of the week.</li>
+      <li><b>No saving at API prices.</b> The two totals were within 2% of each other, before condense's fee. With the fee on an API key, condense would be about 15% dearer.</li>
+      <li><b>condense shrinks each request but not the task.</b> Its agent ran about twice as many look-up commands and wrote a quarter more output for the same work, which fits an agent fetching again what compression removed. It also took a quarter longer.</li>
+      <li><b>Claude Code's own compaction does the same job for free.</b> The direct session compacted itself when it grew large; the condense session never did.</li>
+      <li><b>condense changes the cache lifetime.</b> Most of its cache writes came back at the 5-minute rate; direct ones use 1 hour. Cheaper per write, but they expire after 5 quiet minutes.</li>
+      <li><b>One pair of runs is not enough to trust a gap.</b> The first run suggested condense cost over 50% more. Two identical direct runs then differed by as much. The retest rules out a large saving; it cannot rule out a small difference either way.</li>
+      <li><b>Decision:</b> condense was uninstalled after the retest.</li>
+      <li><b>Caveats:</b> one task, one model (Opus 5.5), one pair of clean runs. Prices are Anthropic's API list prices applied to subscription usage, so they measure work, not what was billed.</li>
+    </ul>
+    <details>
+      <summary>How the numbers were made</summary>
+      <p class='rep-note'>Token counts are Anthropic's own, from each call's usage in the Claude Code transcripts. Prices: input $4/M, cache read $0.20/M, 5-minute cache write $5/M, 1-hour cache write $8/M, output $20/M. An earlier version of this report priced cache reads at $0.40/M, which was wrong. First-run rounds are cut by time and include idle time; retest rounds start when each request was sent. In the first run, rounds 1–4 of the condense side ran on a different account from rounds 5–6. Look-up commands are Read, Grep and Glob calls plus shell commands that only read (cat, sed -n, head, tail, grep, ls, find, git show, diff, log or status). Window points are from <code>/usage</code>. The data and the scripts that built it are in <a href='https://github.com/DerykHopley/tc-ai-experiments/tree/main/context-compression'>context-compression</a> on GitHub.</p>
+    </details>
+  </section>
+</div>
+
+
+<script>
+__D3__
+</script>
+<script>
+// A small stand-in for the dashboard runtime this page was first built in: named datasets,
+// derived datasets (calc) and drawers (draw) that rerun on resize and on control changes.
+const DATA = __DATA__;
+const dash = (() => {
+  const calcs = {}, draws = {}, cache = {};
+  const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const api = {
+    colors: [css('--series-1'), css('--series-2')],
+    data(name) {
+      if (name in DATA) return { status: 'ok', data: DATA[name] };
+      const c = calcs[name];
+      if (!c) return { status: 'error' };
+      if (!(name in cache)) cache[name] = c.fn(...c.inputs.map((i) => api.data(i).data));
+      return { status: 'ok', data: cache[name] };
+    },
+    calc(name, spec) { calcs[name] = spec; },
+    draw(name, fn) {
+      if (fn) draws[name] = fn;
+      document.querySelectorAll(`[data-draw="${name}"]`).forEach((el) => draws[name](el));
+    },
+    redrawAll() { Object.keys(draws).forEach((n) => api.draw(n)); },
+  };
+  let t;
+  addEventListener('resize', () => { clearTimeout(t); t = setTimeout(api.redrawAll, 150); });
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+    api.colors = [css('--series-1'), css('--series-2')];
+    document.querySelectorAll('#report').forEach((el) => { el.style.setProperty('--rep-a', api.colors[0]); el.style.setProperty('--rep-b', api.colors[1]); });
+    api.redrawAll();
+  });
+  return api;
+})();
+
+
+  const SIDES = ['condense', 'SafeAgents'];
+  const fmtUsd = d3.format('$,.2f');
+  window.repColor = (side) => (side === 'condense' ? dash.colors[0] : dash.colors[1]);
+  document.querySelectorAll('#report').forEach((el) => {
+    el.style.setProperty('--rep-a', dash.colors[0]);
+    el.style.setProperty('--rep-b', dash.colors[1]);
+  });
+
+  const RUNS = ['First run', 'Retest'];
+  const sumBy = (rows, f) => Math.round(rows.reduce((a, r) => a + Number(r[f]), 0) * 100) / 100;
+  window.repRun = () => { const s = document.querySelector('#run'); return s ? s.value : 'Retest'; };
+
+  dash.calc('totals', {
+    title: 'Totals per run and route',
+    description: 'All six rounds added up for each run and route, with cost split into cache reads, cache writes and output.',
+    inputs: ['rounds'],
+    fn: (rounds) => RUNS.flatMap((run) => SIDES.map((side) => {
+      const rs = rounds.filter((r) => r.run === run && r.side === side);
+      return { run, side, cost: sumBy(rs, 'cost_usd'), cost_read: sumBy(rs, 'cost_read'), cost_write: sumBy(rs, 'cost_write'),
+        cost_output: sumBy(rs, 'cost_output'), minutes: sumBy(rs, 'minutes'), calls: sumBy(rs, 'calls'), lookups: sumBy(rs, 'lookups') };
+    })),
+  });
+
+  dash.calc('retest', {
+    title: 'Retest totals per route',
+    description: 'All six retest rounds added up for each route.',
+    inputs: ['rounds'],
+    fn: (rounds) => SIDES.map((side) => {
+      const rs = rounds.filter((r) => r.run === 'Retest' && r.side === side);
+      return { side, cost: sumBy(rs, 'cost_usd'), minutes: sumBy(rs, 'minutes'), calls: sumBy(rs, 'calls') };
+    }),
+  });
+
+  dash.calc('windowtotals', {
+    title: 'Retest window points per route',
+    description: '5-hour window points used over all six retest rounds, per route.',
+    inputs: ['window'],
+    fn: (win) => SIDES.map((side) => ({
+      side,
+      points: win.filter((w) => w.run === 'Retest' && w.side === side).reduce((a, w) => a + Number(w.points), 0),
+    })),
+  });
+
+  dash.calc('ravenmeans', {
+    title: 'Raven-1 average score per question',
+    description: 'Mean of the six per-round scores for each question and route.',
+    inputs: ['raven'],
+    fn: (raven) => {
+      const qs = [...new Set(raven.map((r) => r.label))];
+      return qs.flatMap((question) => SIDES.map((side) => {
+        const rs = raven.filter((r) => r.label === question && r.side === side);
+        return { question, side, score: Math.round(rs.reduce((a, r) => a + Number(r.score), 0) / rs.length * 100) / 100 };
+      }));
+    },
+  });
+
+  function oneValue(name, src, field, side, fmt) {
+    dash.draw(name, (el) => {
+      const d = dash.data(src);
+      el.classList.remove('dash-skeleton');
+      if (d.status !== 'ok') { el.textContent = '—'; return; }
+      const row = d.data.find((r) => r.side === side);
+      el.textContent = row ? fmt(row[field]) : '—';
+    });
+  }
+  oneValue('cost-condense', 'retest', 'cost', 'condense', fmtUsd);
+  oneValue('cost-safe', 'retest', 'cost', 'SafeAgents', fmtUsd);
+  oneValue('h-cost-condense', 'retest', 'cost', 'condense', fmtUsd);
+  oneValue('h-cost-safe', 'retest', 'cost', 'SafeAgents', fmtUsd);
+  oneValue('min-condense', 'retest', 'minutes', 'condense', String);
+  oneValue('min-safe', 'retest', 'minutes', 'SafeAgents', String);
+  oneValue('win-condense', 'windowtotals', 'points', 'condense', String);
+  oneValue('win-safe', 'windowtotals', 'points', 'SafeAgents', String);
+
+  dash.draw('cmp-count', (el) => {
+    const d = dash.data('compactions');
+    if (d.status !== 'ok') { el.textContent = '—'; return; }
+    const n = d.data.filter((c) => c.run === repRun() && c.side === 'SafeAgents').length;
+    el.textContent = ['never', 'once', 'twice'][n] || n + ' times';
+  });
+
+  window.repTip = (box) => {
+    let tip = box.querySelector('.rep-tip');
+    if (!tip) { tip = document.createElement('div'); tip.className = 'rep-tip'; tip.hidden = true; box.appendChild(tip); }
+    return {
+      show(ev, text) {
+        tip.textContent = text; tip.hidden = false;
+        const b = box.getBoundingClientRect();
+        const x = Math.min(ev.clientX - b.left + 12, b.width - tip.offsetWidth - 4);
+        tip.style.left = Math.max(0, x) + 'px';
+        tip.style.top = (ev.clientY - b.top - 34) + 'px';
+      },
+      hide() { tip.hidden = true; },
+    };
+  };
+
+  function failed(el, msg) {
+    el.replaceChildren();
+    const p = document.createElement('p'); p.className = 'rep-note'; p.textContent = msg; el.appendChild(p);
+  }
+
+  document.querySelectorAll('#metric').forEach((sel) => sel.addEventListener('change', () => dash.draw('bars')));
+  document.querySelectorAll('#run').forEach((sel) => sel.addEventListener('change', () => ['bars', 'ctx', 'cmp-count', 'detail-rows'].forEach((n) => dash.draw(n))));
+
+  dash.draw('bars', (el) => {
+    const d = dash.data('rounds');
+    if (d.status === 'error') return failed(el, 'This chart could not load its data.');
+    if (d.status !== 'ok') { el.textContent = '—'; return; }
+    const sel = document.querySelector('#metric');
+    const metric = sel ? sel.value : 'cost_usd';
+    const rows = d.data.filter((r) => r.run === repRun());
+    const label = sel ? sel.selectedOptions[0].textContent : '';
+    el.replaceChildren();
+    const W = el.clientWidth || 600, H = 260, m = { t: 10, r: 10, b: 28, l: 44 };
+    const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img')
+      .attr('aria-label', `${label} per round, ${repRun()}, condense against SafeAgents`);
+    const rounds = [1, 2, 3, 4, 5, 6];
+    const x0 = d3.scaleBand().domain(rounds).range([m.l, W - m.r]).padding(0.25);
+    const x1 = d3.scaleBand().domain(SIDES).range([0, x0.bandwidth()]).padding(0.08);
+    const y = d3.scaleLinear().domain([0, d3.max(rows, (r) => Number(r[metric])) * 1.1]).nice().range([H - m.b, m.t]);
+    svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x0).tickFormat((r) => (W < 560 ? 'R' : 'Round ') + r).tickSizeOuter(0));
+    svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickSizeOuter(0));
+    svg.selectAll('.domain, .tick line').style('stroke', 'var(--cds-chart-axis)');
+    const tip = repTip(el);
+    svg.append('g').selectAll('rect').data(rows).join('rect')
+      .attr('x', (r) => x0(Number(r.round)) + x1(r.side)).attr('width', x1.bandwidth())
+      .attr('y', (r) => y(Number(r[metric]))).attr('height', (r) => y(0) - y(Number(r[metric])))
+      .style('fill', (r) => repColor(r.side)).attr('rx', 2)
+      .on('pointermove', (ev, r) => tip.show(ev, `Round ${r.round}, ${r.side}: ${metric.startsWith('cost') ? fmtUsd(r[metric]) : r[metric]}`))
+      .on('pointerleave', () => tip.hide());
+  });
+
+  dash.draw('ctx', (el) => {
+    const d = dash.data('calls');
+    if (d.status === 'error') return failed(el, 'This chart could not load its data.');
+    if (d.status !== 'ok') { el.textContent = '—'; return; }
+    el.replaceChildren();
+    const all = d.data.filter((r) => r.run === repRun());
+    const W = el.clientWidth || 600, H = 290, m = { t: 10, r: 10, b: 40, l: 44 };
+    const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img')
+      .attr('aria-label', 'Context per call over each whole session, condense against SafeAgents');
+    const series = SIDES.map((side) => {
+      const rows = all.filter((r) => r.side === side).sort((a, b) => (a.time < b.time ? -1 : 1));
+      return { side, rows: rows.map((r, i) => ({ i: i + 1, ctx: Number(r.ctx_k), round: r.round })) };
+    });
+    const x = d3.scaleLinear().domain([1, d3.max(series, (s) => s.rows.length)]).range([m.l, W - m.r]);
+    const y = d3.scaleLinear().domain([0, d3.max(all, (r) => Number(r.ctx_k)) * 1.05]).nice().range([H - m.b, m.t]);
+    svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(Math.max(3, Math.floor(W / 90))).tickSizeOuter(0));
+    svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickFormat((v) => v + 'k').tickSizeOuter(0));
+    svg.selectAll('.domain, .tick line').style('stroke', 'var(--cds-chart-axis)');
+    const line = d3.line().x((p) => x(p.i)).y((p) => y(p.ctx));
+    series.forEach((s) => svg.append('path').datum(s.rows).attr('d', line).style('fill', 'none').style('stroke', repColor(s.side)).style('stroke-width', 1.75));
+    svg.append('text').attr('x', W - m.r).attr('y', H - 4).attr('text-anchor', 'end').text('Model call, in order');
+    const tip = repTip(el);
+    svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', W - m.l - m.r).attr('height', H - m.t - m.b).style('fill', 'transparent')
+      .on('pointermove', (ev) => {
+        const [px] = d3.pointer(ev);
+        const i = Math.round(x.invert(px));
+        const parts = series.map((s) => { const p = s.rows[i - 1]; return p ? `${s.side} ${p.ctx}k (round ${p.round})` : null; }).filter(Boolean);
+        tip.show(ev, `Call ${i}: ` + parts.join(' · '));
+      })
+      .on('pointerleave', () => tip.hide());
+  });
+
+  dash.draw('win', (el) => {
+    const d = dash.data('window');
+    if (d.status === 'error') return failed(el, 'This chart could not load its data.');
+    if (d.status !== 'ok') { el.textContent = '—'; return; }
+    el.replaceChildren();
+    const W = el.clientWidth || 400, H = 220, m = { t: 14, r: 10, b: 28, l: 38 };
+    const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img')
+      .attr('aria-label', '5-hour window points used, condense against SafeAgents, first run rounds 5 and 6 and the whole retest');
+    const narrow = (el.clientWidth || 400) < 440;
+const key = (r) => (r.run === 'Retest' ? (narrow ? 'Retest' : 'Retest, all six') : (narrow ? 'First, r' : 'First run, round ') + r.label.slice(-1));
+    const x0 = d3.scaleBand().domain([...new Set(d.data.map(key))]).range([m.l, W - m.r]).padding(0.3);
+    const x1 = d3.scaleBand().domain(SIDES).range([0, x0.bandwidth()]).padding(0.08);
+    const y = d3.scaleLinear().domain([0, d3.max(d.data, (r) => Number(r.points)) + 2]).nice().range([H - m.b, m.t]);
+    svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x0).tickSizeOuter(0));
+    svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4).tickFormat((v) => v + ' pt').tickSizeOuter(0));
+    svg.selectAll('.domain, .tick line').style('stroke', 'var(--cds-chart-axis)');
+    const tip = repTip(el);
+    svg.append('g').selectAll('rect').data(d.data).join('rect')
+      .attr('x', (r) => x0(key(r)) + x1(r.side)).attr('width', x1.bandwidth())
+      .attr('y', (r) => y(Number(r.points))).attr('height', (r) => y(0) - y(Number(r.points)))
+      .style('fill', (r) => repColor(r.side)).attr('rx', 2)
+      .on('pointermove', (ev, r) => tip.show(ev, `${key(r)}, ${r.side}: ${r.before}% → ${r.after}% (+${r.points})`))
+      .on('pointerleave', () => tip.hide());
+    svg.append('g').selectAll('text.v').data(d.data).join('text').attr('class', 'v')
+      .attr('x', (r) => x0(key(r)) + x1(r.side) + x1.bandwidth() / 2).attr('y', (r) => y(Number(r.points)) - 4)
+      .attr('text-anchor', 'middle').text((r) => '+' + r.points);
+  });
+
+  function grouped(el, rows, groups, groupOf, valueOf, opts) {
+    el.replaceChildren();
+    const W = el.clientWidth || 400, H = opts.h || 240, m = { t: 14, r: 10, b: opts.b || 28, l: 44 };
+    const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img').attr('aria-label', opts.label);
+    const x0 = d3.scaleBand().domain(groups).range([m.l, W - m.r]).padding(0.28);
+    const x1 = d3.scaleBand().domain(SIDES).range([0, x0.bandwidth()]).padding(0.08);
+    const y = d3.scaleLinear().domain([0, opts.max || d3.max(rows, valueOf) * 1.15]).nice().range([H - m.b, m.t]);
+    const ax = svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x0).tickSizeOuter(0));
+    if (opts.wrap) ax.selectAll('.tick text').each(function (t) {
+      const words = String(t).split(' '); const half = Math.ceil(words.length / 2);
+      const s = d3.select(this); s.text(null);
+      s.append('tspan').attr('x', 0).attr('dy', '0.9em').text(words.slice(0, half).join(' '));
+      s.append('tspan').attr('x', 0).attr('dy', '1.1em').text(words.slice(half).join(' '));
+    });
+    svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickFormat(opts.tick).tickSizeOuter(0));
+    svg.selectAll('.domain, .tick line').style('stroke', 'var(--cds-chart-axis)');
+    const tip = repTip(el);
+    svg.append('g').selectAll('rect').data(rows).join('rect')
+      .attr('x', (r) => x0(groupOf(r)) + x1(r.side)).attr('width', x1.bandwidth())
+      .attr('y', (r) => y(valueOf(r))).attr('height', (r) => y(0) - y(valueOf(r)))
+      .style('fill', (r) => repColor(r.side)).attr('rx', 2)
+      .on('pointermove', (ev, r) => tip.show(ev, `${groupOf(r)}, ${r.side}: ${opts.fmt(valueOf(r))}`))
+      .on('pointerleave', () => tip.hide());
+    if (opts.labels && x1.bandwidth() >= 34) svg.append('g').selectAll('text.v').data(rows).join('text').attr('class', 'v')
+      .attr('x', (r) => x0(groupOf(r)) + x1(r.side) + x1.bandwidth() / 2).attr('y', (r) => y(valueOf(r)) - 4)
+      .attr('text-anchor', 'middle').text((r) => opts.fmt(valueOf(r)));
+  }
+
+  dash.draw('runs', (el) => {
+    const d = dash.data('totals');
+    if (d.status === 'error') return failed(el, 'This chart could not load its data.');
+    if (d.status !== 'ok') { el.textContent = '—'; return; }
+    grouped(el, d.data, RUNS, (r) => r.run, (r) => Number(r.cost), { label: 'Total cost per run, condense against SafeAgents', tick: (v) => '$' + v, fmt: fmtUsd, labels: true });
+  });
+
+  dash.draw('split', (el) => {
+    const d = dash.data('totals');
+    if (d.status === 'error') return failed(el, 'This chart could not load its data.');
+    if (d.status !== 'ok') { el.textContent = '—'; return; }
+    const parts = [['Cache reads', 'cost_read'], ['Cache writes', 'cost_write'], ['Output', 'cost_output']];
+    const rows = d.data.filter((r) => r.run === 'Retest').flatMap((r) => parts.map(([name, f]) => ({ side: r.side, part: name, v: Number(r[f]) })));
+    grouped(el, rows, parts.map((p) => p[0]), (r) => r.part, (r) => r.v, { label: 'Retest cost split into cache reads, cache writes and output', tick: (v) => '$' + v, fmt: fmtUsd, labels: true, h: 220 });
+  });
+
+  dash.draw('raven', (el) => {
+    const d = dash.data('ravenmeans');
+    if (d.status === 'error') return failed(el, 'This chart could not load its data.');
+    if (d.status !== 'ok' || !Array.isArray(d.data)) { el.textContent = '—'; return; }
+    grouped(el, d.data, [...new Set(d.data.map((r) => r.question))], (r) => r.question, (r) => Number(r.score),
+      { label: 'Raven-1 average score per question, condense against SafeAgents', tick: d3.format('.1f'), fmt: d3.format('.2f'), max: 1, b: 32, h: 240 });
+  });
+
+  dash.draw('claim-rows', (tb) => {
+    const c = dash.data('claim'), t = dash.data('totals');
+    tb.replaceChildren();
+    if (c.status !== 'ok' || t.status !== 'ok' || !Array.isArray(t.data)) return;
+    const get = (side) => (t.data.find((r) => r.run === 'Retest' && r.side === side) || {}).cost;
+    const fee = (c.data.find((r) => /fee/.test(r.measure)) || {}).usd || 0;
+    const rows = c.data.map((r) => [r.measure, r.usd]).concat([
+      ['Measured cost through condense, from the transcripts', get('condense')],
+      ['Measured cost through condense plus that fee', Math.round((get('condense') + fee) * 100) / 100],
+      ['Measured cost direct, through SafeAgents', get('SafeAgents')],
+    ]);
+    rows.forEach(([a, b]) => {
+      const tr = document.createElement('tr');
+      [a, fmtUsd(b)].forEach((v) => { const td = document.createElement('td'); td.textContent = v; tr.appendChild(td); });
+      tb.appendChild(tr);
+    });
+  });
+
+  dash.draw('replay', (el) => {
+    const d = dash.data('replay');
+    if (d.status === 'error') return failed(el, 'This chart could not load its data.');
+    if (d.status !== 'ok') { el.textContent = '—'; return; }
+    el.replaceChildren();
+    const W = el.clientWidth || 400, H = 220, m = { t: 10, r: 10, b: 28, l: 40 };
+    const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img')
+      .attr('aria-label', 'headroom replay: tokens saved and cost change by turn size');
+    const keys = ['tokens_saved_pct', 'cost_change_pct'];
+    const x0 = d3.scaleBand().domain(d.data.map((r) => r.bucket)).range([m.l, W - m.r]).padding(0.25);
+    const x1 = d3.scaleBand().domain(keys).range([0, x0.bandwidth()]).padding(0.08);
+    const y = d3.scaleLinear().domain([0, d3.max(d.data, (r) => Math.max(Number(r.tokens_saved_pct), Number(r.cost_change_pct))) * 1.1]).nice().range([H - m.b, m.t]);
+    svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x0).tickSizeOuter(0));
+    svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickFormat((v) => v + '%').tickSizeOuter(0));
+    svg.selectAll('.domain, .tick line').style('stroke', 'var(--cds-chart-axis)');
+    const tip = repTip(el);
+    const flat = d.data.flatMap((r) => keys.map((k) => ({ bucket: r.bucket, k, v: Number(r[k]), turns: r.turns })));
+    svg.append('g').selectAll('rect').data(flat).join('rect')
+      .attr('x', (p) => x0(p.bucket) + x1(p.k)).attr('width', x1.bandwidth())
+      .attr('y', (p) => y(Math.max(0, p.v))).attr('height', (p) => Math.abs(y(0) - y(p.v)))
+      .style('fill', (p) => (p.k === 'tokens_saved_pct' ? dash.colors[0] : dash.colors[1])).attr('rx', 2)
+      .on('pointermove', (ev, p) => tip.show(ev, `${p.bucket} (${p.turns} turns): ${p.k === 'tokens_saved_pct' ? 'tokens saved' : 'cost change'} ${p.v > 0 && p.k !== 'tokens_saved_pct' ? '+' : ''}${p.v}%`))
+      .on('pointerleave', () => tip.hide());
+  });
+
+  dash.draw('detail-rows', (tb) => {
+    const d = dash.data('rounds');
+    tb.replaceChildren();
+    if (d.status !== 'ok') return;
+    const rows = d.data.filter((r) => r.run === repRun()).sort((a, b) => a.round - b.round || (a.side < b.side ? -1 : 1));
+    rows.forEach((r) => {
+      const tr = document.createElement('tr');
+      tr.dataset.key = `${encodeURIComponent(r.run)},${encodeURIComponent(r.round)},${encodeURIComponent(r.side)}`;
+      [r.round, r.task, r.side, r.calls, r.lookups, r.ctx_avg_k, r.ctx_max_k, r.output_k, r.write_5m_k, r.write_1h_k, r.minutes, Number(r.cost_usd).toFixed(2)].forEach((v) => {
+        const td = document.createElement('td'); td.textContent = v; tr.appendChild(td);
+      });
+      tb.appendChild(tr);
+    });
+  });
+</script>
+</body>
+</html>

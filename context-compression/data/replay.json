@@ -1,0 +1,38 @@
+[
+ {
+  "bucket": "0-16k",
+  "turns": 212,
+  "tokens_saved_pct": 6.9,
+  "cost_change_pct": 13.8
+ },
+ {
+  "bucket": "16-32k",
+  "turns": 259,
+  "tokens_saved_pct": 4.9,
+  "cost_change_pct": 12.5
+ },
+ {
+  "bucket": "32-100k",
+  "turns": 1137,
+  "tokens_saved_pct": 4.2,
+  "cost_change_pct": 0.7
+ },
+ {
+  "bucket": "100-200k",
+  "turns": 486,
+  "tokens_saved_pct": 6.4,
+  "cost_change_pct": 0.8
+ },
+ {
+  "bucket": "200k+",
+  "turns": 192,
+  "tokens_saved_pct": 10.4,
+  "cost_change_pct": 21.3
+ },
+ {
+  "bucket": "ALL",
+  "turns": 2286,
+  "tokens_saved_pct": 6.7,
+  "cost_change_pct": 6.9
+ }
+]

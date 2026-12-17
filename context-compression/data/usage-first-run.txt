@@ -1,0 +1,6 @@
+12:11:55 before dense r5 | Current session: 7% used · 2h 51m of 5h|Current week (all models): 1% used · day 5 of 7|
+12:46:31 after dense r5 / before personal r5 | Current session: 13% used · 3h 26m of 5h|Current week (all models): 2% used · day 5 of 7|
+13:01:03 after personal r5 | Current session: 15% used · 3h 41m of 5h|Current week (all models): 2% used · day 5 of 7|
+13:10:03 before personal r6 | Current session: 15% used · 3h 50m of 5h|Current week (all models): 2% used · day 5 of 7|
+13:17:35 after personal r6 / before dense r6 | Current session: 16% used · 3h 57m of 5h|Current week (all models): 3% used · day 5 of 7|
+13:29:18 after dense r6 | Current session: 18% used · 4h 9m of 5h|Current week (all models): 3% used · day 5 of 7|

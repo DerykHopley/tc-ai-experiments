@@ -1,0 +1,26 @@
+[
+ {
+  "run": "First run",
+  "side": "SafeAgents",
+  "time": "2026-12-17T10:40:30.133Z",
+  "trigger": "auto",
+  "before": 368062,
+  "after": 19229
+ },
+ {
+  "run": "Retest",
+  "side": "SafeAgents",
+  "time": "2026-12-17T13:45:46.187Z",
+  "trigger": "auto",
+  "before": 372717,
+  "after": 21611
+ },
+ {
+  "run": "Retest",
+  "side": "SafeAgents",
+  "time": "2026-12-17T14:12:58.586Z",
+  "trigger": "auto",
+  "before": 369097,
+  "after": 22712
+ }
+]
