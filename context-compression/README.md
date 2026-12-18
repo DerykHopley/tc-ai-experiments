@@ -31,7 +31,7 @@ In a clean retest, condense saved nothing.
 
 ## See the results
 
-**[Report](https://derykhopley.github.io/tc-ai-experiments/context-compression/output/report.html)**: both runs side by side, per round, with the context each call carried, where the money went, the 5-hour window readings, condense's own figures against the transcripts, the Raven-1 scores and the headroom replay. Switch between the retest and the first run, and between cost, calls, look-ups, output and time.
+**[Report](https://derykhopley.github.io/tc-ai-experiments/context-compression/output/report.html)**: both runs side by side, per round, with the context each call carried, where the money went, the 5-hour window readings, condense's own figures against the transcripts, the Raven-1 scores and the headroom replay. Switch between the retest and the first run, and between cost, calls, look-ups, output and time. A year calculator scales one unit of work (all six rounds) to a year, as cost for a CFO or output for a CTO, on an API key or a subscription. As measured, condense either ties (when the weekly cap limits both sides) or finishes about 20% less (when time does), because it used the same share of the limits per unit and took a quarter longer.
 
 ## How it was measured
 
