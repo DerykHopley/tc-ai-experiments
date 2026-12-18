@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>condense vs no compression: a year calculator</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #f7f7f5; --color-panel: #ffffff; --ink: #191919; --color-fg-muted: #666666; --color-border-line: #e3e3df;
+  --cds-text-secondary: #666666; --cds-chart-axis: #c9c9c4; --cds-surface-popover: #ffffff; --cds-border: #d6d6d1;
+  --cds-shadow-popover: 0 4px 16px rgba(0,0,0,.12); --series-1: #257de0; --series-2: #f47230;
+  --font-anthropic-serif: Georgia, 'Times New Roman', serif;
+  --cds-font-size-title: 2rem; --cds-font-size-heading: 1.2rem; --cds-font-size-body: 1rem; --cds-font-size-caption: .85rem;
+  --cds-font-weight-medium: 600; --cds-radius: 10px;
+  --cds-gap-xs: 4px; --cds-gap-sm: 8px; --cds-gap-md: 16px; --cds-gap-xl: 28px;
+  --cds-pad-xs: 4px; --cds-pad-sm: 8px; --cds-pad-lg: 20px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #111111; --color-panel: #191919; --ink: #efefef; --color-fg-muted: #9c9c9c; --color-border-line: #2e2e2e;
+    --cds-text-secondary: #9c9c9c; --cds-chart-axis: #444444; --cds-surface-popover: #232323; --cds-border: #3a3a3a;
+    --cds-shadow-popover: 0 4px 16px rgba(0,0,0,.5); --series-1: #338ced; --series-2: #e76624;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; padding: 32px 20px 64px; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, -apple-system, 'Segoe UI', sans-serif; }
+.rep { margin: 0 auto; }
+a { color: var(--series-1); }
+code { font-size: .9em; }
+.dash-select { font: inherit; font-size: var(--cds-font-size-caption); color: var(--ink); background: var(--color-panel); border: 1px solid var(--cds-border); border-radius: 6px; padding: 4px 8px; margin-left: 6px; }
+details summary { cursor: pointer; color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); margin-top: var(--cds-gap-md); }
+.rep-back { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+/* Grid items default to min-width: auto, so a wide table would stretch the page past a phone's width. */
+.rep > *, .rep-two > *, .rep-tiles > * { min-width: 0; }
+.rep-two { grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)) !important; }
+.rep-tiles { grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr)) !important; }
+@media (max-width: 480px) { body { padding: 20px 12px 48px; } .rep-big { font-size: 1.6rem; } }
+
+  .rep { display: grid; gap: var(--cds-gap-xl); max-width: 1100px; }
+  .rep-title { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0; }
+  .rep-lede { font-size: var(--cds-font-size-heading); margin: var(--cds-gap-sm) 0 0; max-width: 62ch; }
+  .rep-sub { color: var(--color-fg-muted); margin: var(--cds-gap-xs) 0 0; max-width: 70ch; }
+  .rep-tiles { display: grid; gap: var(--cds-gap-md); grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
+  .rep-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); position: relative; }
+  .rep-card h2 { font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); margin: 0 0 var(--cds-gap-xs); }
+  .rep-card h3 { font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); margin: 0; }
+  .rep-big { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); font-variant-numeric: tabular-nums; }
+  .rep-note { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); margin: var(--cds-gap-xs) 0 0; }
+  .rep-bad { color: var(--color-bad); }
+  .rep-chart { min-height: 260px; position: relative; }
+  .rep-chart svg { display: block; width: 100%; }
+  .rep-chart text { fill: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); }
+  .rep-legend { display: flex; gap: var(--cds-gap-md); flex-wrap: wrap; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: var(--cds-gap-xs) 0; }
+  .rep-key { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: middle; }
+  .rep-key-a { background: var(--rep-a); }
+  .rep-key-b { background: var(--rep-b); }
+  .rep-head { display: flex; justify-content: space-between; align-items: center; gap: var(--cds-gap-md); flex-wrap: wrap; }
+  .rep-tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: var(--cds-radius); padding: var(--cds-pad-xs) var(--cds-pad-sm); font-size: var(--cds-font-size-caption); white-space: nowrap; z-index: 2; }
+  .rep-two { display: grid; gap: var(--cds-gap-md); grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
+  .rep-tablewrap { overflow-x: auto; }
+  .rep-table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; font-size: var(--cds-font-size-caption); }
+  .rep-table th, .rep-table td { text-align: right; padding: 6px 8px; border-bottom: 1px solid var(--color-border-line); white-space: nowrap; }
+  .rep-table th:nth-child(-n+3), .rep-table td:nth-child(-n+3) { text-align: left; }
+  .rep-list { margin: var(--cds-gap-xs) 0 0; padding-left: 1.2em; }
+  .rep-list li { margin: 4px 0; }
+  .rep-good { color: var(--color-good, inherit); }
+  .rep-table.rep-t1 th:nth-child(n+2), .rep-table.rep-t1 td:nth-child(n+2) { text-align: right; }
+  .calc-ctl { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: flex-end; margin: var(--cds-gap-md) 0; font-size: var(--cds-font-size-caption); }
+  .calc-ctl label { display: flex; flex-direction: column; gap: 4px; color: var(--color-fg-muted); }
+  .calc-seg { display: inline-flex; border: 1px solid var(--cds-border); border-radius: 6px; overflow: hidden; }
+  .calc-seg button { border: 0; background: transparent; color: var(--ink); padding: 5px 10px; font: inherit; cursor: pointer; }
+  .calc-seg button[aria-pressed='true'] { background: var(--ink); color: var(--color-panel); }
+  .calc-ctl input { width: 84px; font: inherit; color: var(--ink); background: var(--color-panel); border: 1px solid var(--cds-border); border-radius: 6px; padding: 4px 8px; }
+  .calc-head { font-size: var(--cds-font-size-body); line-height: 1.5; padding: 12px 16px; border-radius: var(--cds-radius); border: 1px solid var(--color-border-line); margin: 0 0 var(--cds-gap-md); }
+  #year .rep-table td:first-child { white-space: normal; }
+  #report { --rep-a: var(--series-1); --rep-b: var(--series-2); }
+</style>
+</head>
+<body>
+<p class="rep-back"><a href="../../">tc-ai-experiments</a> / <a href="report.html">context-compression</a> / year calculator</p>
+
+<div class='rep' id='report'>
+  <header>
+    <h1 class='rep-title'>condense vs no compression: what a year looks like</h1>
+    <p class='rep-lede'>Does a compression proxy save a CFO money, or cost a CTO output? Set your own hours, plan and value of a unit of work.</p>
+    <p class='rep-sub'>Built on one measured test: the same six requests run through condense and through SafeAgents, which doesn't compress, on Opus 5.5. The <a href="report.html">full report</a> has the method, every round and the caveats.</p>
+  </header>
+  <section class='rep-card' id='year'>
+    <h3>A year at this rate: cost for a CFO, output for a CTO</h3>
+    <p class='rep-note'>Takes one run of all six requests as one unit of work and scales it to a year. Minutes and API cost per unit come from the measured data in the <a href='report.html'>report</a>. Both sides used 15% of the 5-hour window and 2% of the week per unit, so on a subscription the weekly cap is the same number of units for both: about 50 on the plan used here. The plan prices, the larger cap and the value of a unit are inputs, not measurements.</p>
+    <div class='calc-ctl'>
+      <label>Who is asking<span class='calc-seg' data-k='view'><button data-v='cfo'>CFO: cost</button><button data-v='cto'>CTO: output</button></span></label>
+      <label>Billing<span class='calc-seg' data-k='bill'><button data-v='api'>API key</button><button data-v='sub'>Subscription</button></span></label>
+      <label>Data<span class='calc-seg' data-k='run'><button data-v='Retest'>Retest</button><button data-v='First run'>First run</button></span></label>
+      <label>Agent hours a week<span class='calc-seg' data-k='hours'><button data-v='40'>40 (8×5)</button><button data-v='84'>84 (12×7)</button><button data-v='168'>168 (24/7)</button></span></label>
+      <label>Threads at once<span class='calc-seg' data-k='threads'><button data-v='1'>1</button><button data-v='2'>2</button><button data-v='4'>4</button></span></label>
+    </div>
+    <div class='calc-ctl' id='calc-sub'>
+      <label>Weekly cap (units)<span class='calc-seg' data-k='cap'><button data-v='50'>50 (this plan)</button><button data-v='200'>200 (a 4× plan)</button><button data-v='1e9'>none</button></span></label>
+      <label>Plan $ a month<input type='number' id='calc-plan' value='200' min='0'></label>
+      <label>condense $ a month<input type='number' id='calc-csub' value='20' min='0'></label>
+    </div>
+    <div class='calc-ctl'><label>Value of one unit of work ($)<input type='number' id='calc-val' value='300' min='0'></label></div>
+    <div class='calc-head' id='calc-head'></div>
+    <div class='rep-legend'><span><i class='rep-key rep-key-a'></i>condense</span><span><i class='rep-key rep-key-b'></i>SafeAgents</span></div>
+    <div class='rep-chart' id='calc-chart' style='min-height:230px'></div>
+    <div class='rep-tablewrap'><table class='rep-table rep-t1'><tbody id='calc-rows'></tbody></table></div>
+    <p class='rep-note'>On an API key condense also charges 15% of the saving it reports; the retest figure is reused for the first run. The weekly 2% is a rounded reading, so the 50-unit cap could be anywhere from about 35 to 100. The first run had known faults; prefer the retest. Whatever the inputs, condense can only tie (when the cap limits both) or finish less (when time does), because it used the same share of the limits per unit and took longer.</p>
+  </section>
+</div>
+
+<script>
+__D3__
+</script>
+<script>
+const DATA = __DATA__;
+</script>
+<script>
+// Year calculator: scales one unit of work (all six rounds) to a year, for cost or for output.
+(() => {
+  const st = { view: 'cto', bill: 'sub', run: 'Retest', hours: '40', threads: '1', cap: '50' };
+  const fee = DATA.claim.find((c) => c.measure.includes('fee')).usd;
+  const per = (run, side) => {
+    const r = DATA.rounds.filter((x) => x.run === run && x.side === side);
+    return { min: d3.sum(r, (x) => x.minutes), cost: d3.sum(r, (x) => x.cost_usd) };
+  };
+  const num = (id) => Math.max(0, +document.getElementById(id).value || 0);
+  const usd = (n) => '$' + (Math.abs(n) < 100 ? n.toFixed(2) : Math.round(n).toLocaleString('en-US'));
+  const int = (n) => Math.round(n).toLocaleString('en-US');
+  function calc() {
+    const sub = st.bill === 'sub', h = +st.hours, t = +st.threads, cap = +st.cap;
+    const plan = num('calc-plan'), csub = num('calc-csub'), val = num('calc-val');
+    const side = (name, isC) => {
+      const u = per(st.run, name), byTime = (h * 60 * t) / u.min, wk = sub ? Math.min(byTime, cap) : byTime, yr = wk * 52;
+      const cost = sub ? 12 * (plan + (isC ? csub : 0)) : yr * (u.cost + (isC ? fee : 0));
+      return { u, wk, yr, cost, cpu: cost / yr, net: yr * val - cost, limit: sub && cap < byTime ? 'weekly cap' : 'time' };
+    };
+    return { c: side('condense', true), s: side('SafeAgents', false), sub, val };
+  }
+  function draw() {
+    document.querySelectorAll('#year .calc-seg').forEach((g) => g.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(st[g.dataset.k] === b.dataset.v))));
+    document.getElementById('calc-sub').style.display = st.bill === 'sub' ? 'flex' : 'none';
+    const { c, s, sub, val } = calc();
+    const cpuGap = ((c.cpu - s.cpu) / s.cpu) * 100, unitGap = ((s.yr - c.yr) / s.yr) * 100;
+    document.getElementById('calc-head').innerHTML = st.view === 'cfo'
+      ? `<b>CFO:</b> a unit of work costs <b>${usd(c.cpu)}</b> through condense against <b>${usd(s.cpu)}</b> direct, ` +
+        (Math.abs(cpuGap) < 0.5 ? 'about the same.' : `<b>${Math.abs(cpuGap).toFixed(0)}% ${cpuGap > 0 ? 'more' : 'less'}</b>.`) +
+        ` For the same ${int(s.yr)} units a year, condense would cost <b>${usd(Math.abs(c.cpu - s.cpu) * s.yr)}</b> ${c.cpu > s.cpu ? 'more' : 'less'}.`
+      : `<b>CTO:</b> in a year you finish <b>${int(c.yr)}</b> units through condense against <b>${int(s.yr)}</b> direct` +
+        (unitGap < 0.5 ? ': a tie, because the weekly cap limits both.' : `, <b>${unitGap.toFixed(0)}% fewer</b>, because time limits you.`) +
+        ` At ${usd(val)} a unit, the difference is worth <b>${usd(s.net - c.net)}</b> a year.`;
+    // Cumulative cost (CFO) or units (CTO) over twelve months.
+    const el = document.getElementById('calc-chart'); el.replaceChildren();
+    const key = st.view === 'cfo' ? 'cost' : 'yr', W = el.clientWidth || 600, H = 230, m = { l: 64, r: 28, t: 12, b: 26 };
+    const x = d3.scaleLinear([0, 12], [m.l, W - m.r]), y = d3.scaleLinear([0, Math.max(c[key], s[key]) * 1.05 || 1], [H - m.b, m.t]).nice();
+    const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H);
+    svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(W < 500 ? 3 : 6).tickFormat((d) => (d ? `${d} mo` : '0'))).call((g) => g.select('.domain').attr('stroke', 'var(--cds-chart-axis)')).call((g) => g.selectAll('line').remove());
+    svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4).tickSize(-(W - m.l - m.r)).tickFormat((d) => (key === 'cost' ? usd(d) : int(d))))
+      .call((g) => g.select('.domain').remove()).call((g) => g.selectAll('line').attr('stroke', 'var(--color-border-line)'));
+    [[s, 'var(--rep-b)'], [c, 'var(--rep-a)']].forEach(([o, col]) => svg.append('line').attr('x1', x(0)).attr('y1', y(0)).attr('x2', x(12)).attr('y2', y(o[key])).attr('stroke', col).attr('stroke-width', 2.5));
+    const row = (n, a, b) => `<tr><td>${n}</td><td>${a}</td><td>${b}</td></tr>`;
+    document.getElementById('calc-rows').innerHTML =
+      `<tr><th></th><th>condense</th><th>SafeAgents</th></tr>` +
+      row('Minutes per unit', c.u.min, s.u.min) +
+      (sub ? '' : row('API cost per unit', `${usd(c.u.cost)} + ${usd(fee)} fee`, usd(s.u.cost))) +
+      row('Units a week', c.wk.toFixed(1), s.wk.toFixed(1)) + row('What limits you', c.limit, s.limit) +
+      row('Units a year', int(c.yr), int(s.yr)) + row('Spend a year', usd(c.cost), usd(s.cost)) +
+      row('Cost per unit', usd(c.cpu), usd(s.cpu)) + row(`Net value a year (units × ${usd(val)} − spend)`, usd(c.net), usd(s.net));
+  }
+  document.querySelectorAll('#year .calc-seg').forEach((g) => g.querySelectorAll('button').forEach((b) => (b.onclick = () => { st[g.dataset.k] = b.dataset.v; draw(); })));
+  ['calc-plan', 'calc-csub', 'calc-val'].forEach((id) => (document.getElementById(id).oninput = draw));
+  let t; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(draw, 150); });
+  draw();
+})();
+</script>
+</body>
+</html>

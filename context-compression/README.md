@@ -31,7 +31,7 @@ In a clean retest, condense saved nothing.
 
 ## See the results
 
-**[Report](https://derykhopley.github.io/tc-ai-experiments/context-compression/output/report.html)**: both runs side by side, per round, with the context each call carried, where the money went, the 5-hour window readings, condense's own figures against the transcripts, the Raven-1 scores and the headroom replay. Switch between the retest and the first run, and between cost, calls, look-ups, output and time. A year calculator scales one unit of work (all six rounds) to a year, as cost for a CFO or output for a CTO, on an API key or a subscription. As measured, condense either ties (when the weekly cap limits both sides) or finishes about 20% less (when time does), because it used the same share of the limits per unit and took a quarter longer.
+**[Report](https://derykhopley.github.io/tc-ai-experiments/context-compression/output/report.html)**: both runs side by side, per round, with the context each call carried, where the money went, the 5-hour window readings, condense's own figures against the transcripts, the Raven-1 scores and the headroom replay. Switch between the retest and the first run, and between cost, calls, look-ups, output and time. A [year calculator](https://derykhopley.github.io/tc-ai-experiments/context-compression/output/calculator.html), also on its own page, scales one unit of work (all six rounds) to a year, as cost for a CFO or output for a CTO, on an API key or a subscription. As measured, condense either ties (when the weekly cap limits both sides) or finishes about 20% less (when time does), because it used the same share of the limits per unit and took a quarter longer.
 
 ## How it was measured
 
@@ -48,7 +48,7 @@ Node 20 or later.
 ```sh
 cd context-compression
 npm install
-npm run build      # data/*.json -> output/report.html, with d3 and the data inlined
+npm run build      # data/*.json -> output/report.html and output/calculator.html, with d3 and the data inlined
 ```
 
 The page is built from the saved results in `data/`, so no transcripts or API keys are needed. `scripts/build_data.py` shows how those files were made from the session transcripts, and rebuilds them for anyone who has the transcripts (Python 3, standard library only).
@@ -65,7 +65,7 @@ The page is built from the saved results in `data/`, so no transcripts or API ke
 | `data/raven.json` | Raven-1's score for each question, round and side. |
 | `data/replay.json` | The headroom replay, by turn size. |
 | `scripts/build_data.py` | Builds the data files from the transcripts. |
-| `static/report-template.html`, `render.mjs` | The page template and the script that inlines d3 and the data. |
+| `static/report-template.html`, `static/calculator-template.html`, `render.mjs` | The two page templates and the script that inlines d3 and the data into each. |
 | `prompts.md` | The six requests, word for word. |
 
 The data is from my own Claude Code sessions. The site the agents built is my own.
