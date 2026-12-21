@@ -1,0 +1,1 @@
+I want my cursor to be a pickaxe and be able to destroy blocks. This should include the page content. When the page is locked on the cube face I want to be able to break the blocks.

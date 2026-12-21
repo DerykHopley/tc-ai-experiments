@@ -1,0 +1,1 @@
+I would like my content to actually be on their assigned side of the cube and not as a side panel. I would like to be able to drag the cube left and right or up and down with my mouse and navigate using the wasd keys.

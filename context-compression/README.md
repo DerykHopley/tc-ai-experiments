@@ -41,6 +41,19 @@ In a clean retest, condense saved nothing.
 - **condense's own figures** were read with its CLI (`dense info`) before and after its retest side.
 - **What the first run got wrong:** the condense side changed account between rounds 4 and 5 and rebuilt its cache; the direct side sat idle for over an hour between two rounds; and the two agents chose different browser tools. The retest fixed all three.
 
+## How to rerun
+
+For a new condense version, run the same six rounds again. On a subscription this costs no extra money, only about 2.5 hours per pair of runs.
+
+1. **Start point.** Two fresh worktrees of the site from the same commit as before (`c57ee70`, see [rerun/requests.md](rerun/requests.md)), one per side.
+2. **Route only the test thread through condense.** Its default install also routes your shell, editors and desktop app, which mixes other work into its own figures.
+3. **Same settings both sides:** Opus 5.5, high effort, the same account. Run the two sides one after the other in the same 5-hour window.
+4. **Send the rounds** from [rerun/](rerun/) (`round1.txt` to `round6.txt`), word for word, queuing each so it starts when the previous one ends.
+5. **Read usage** before and after each side with `rerun/usage.sh "<side> before"` and `"<side> after"`. Read condense's own figures (`dense info`) before and after its side.
+6. **Rebuild the data:** add the new runs' worktree names to the run list at the top of `scripts/build_data.py`, run it on the transcripts, then `npm run build`.
+
+To tell a real gap from noise, run each side twice: the first run and the retest differed by about as much as the gap between the sides.
+
 ## Rebuild the page
 
 Node 20 or later.
@@ -67,5 +80,6 @@ The page is built from the saved results in `data/`, so no transcripts or API ke
 | `scripts/build_data.py` | Builds the data files from the transcripts. |
 | `static/report-template.html`, `static/calculator-template.html`, `render.mjs` | The two page templates and the script that inlines d3 and the data into each. |
 | `prompts.md` | The six requests, word for word. |
+| `rerun/` | The rerun kit: the six round files, the run setup (`requests.md`) and `usage.sh`. |
 
 The data is from my own Claude Code sessions. The site the agents built is my own.
